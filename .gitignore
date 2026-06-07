@@ -1,0 +1,19 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Android Studio
+*.iml
+.idea/
+local.properties
+*.DS_Store
+
+# APKs & keystores
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Generated sources
+**/generated/

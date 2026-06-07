@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Backgrounds -->
+    <color name="bg_primary">#090E1A</color>
+    <color name="bg_surface">#0F1829</color>
+    <color name="bg_card">#162033</color>
+    <color name="bg_elevated">#1C2A40</color>
+
+    <!-- Brand -->
+    <color name="primary">#4F8EFD</color>
+    <color name="primary_dark">#2D6FE8</color>
+    <color name="primary_dim">#1A3A6E</color>
+
+    <!-- Accents -->
+    <color name="accent_green">#34D399</color>
+    <color name="accent_green_dim">#0D3D2E</color>
+    <color name="accent_teal">#22D3EE</color>
+    <color name="accent_teal_dim">#063B42</color>
+    <color name="accent_blue">#60A5FA</color>
+    <color name="accent_amber">#FBBF24</color>
+    <color name="accent_red">#F87171</color>
+
+    <!-- Text -->
+    <color name="text_primary">#EEF2FF</color>
+    <color name="text_secondary">#7A9CB8</color>
+    <color name="text_hint">#3E5870</color>
+
+    <!-- Status colors -->
+    <color name="status_pending">#FBBF24</color>
+    <color name="status_pending_bg">#3D2900</color>
+    <color name="status_started">#60A5FA</color>
+    <color name="status_started_bg">#0C1E40</color>
+    <color name="status_completed">#34D399</color>
+    <color name="status_completed_bg">#063322</color>
+    <color name="status_cancelled">#94A3B8</color>
+    <color name="status_cancelled_bg">#1C2535</color>
+
+    <!-- Structural -->
+    <color name="divider">#1A2E48</color>
+    <color name="card_stroke">#1E3050</color>
+    <color name="error">#F87171</color>
+
+    <!-- Legacy aliases — keep for compat -->
+    <color name="pending_color">#FBBF24</color>
+    <color name="pending_bg">#3D2900</color>
+    <color name="background">#090E1A</color>
+    <color name="surface">#0F1829</color>
+    <color name="text_hint_legacy">#3E5870</color>
+</resources>
