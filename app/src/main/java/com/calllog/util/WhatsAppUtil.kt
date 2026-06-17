@@ -21,42 +21,40 @@ object WhatsAppUtil {
         }
     }
 
-    /** Opens a WhatsApp chat for [phone]. Falls back to wa.me in browser if WhatsApp isn't installed. */
+    /** Opens a WhatsApp chat for [phone]. Prefers Business, falls back to regular, then browser. */
     fun openChat(context: Context, phone: String) {
         if (phone.isBlank()) return
         val number = normalizePhone(phone)
         val url    = "https://wa.me/$number"
-        // Try direct WhatsApp app first
-        try {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { setPackage("com.whatsapp") }
-            )
-        } catch (e: Exception) {
-            // WhatsApp not installed — open wa.me in browser as fallback
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-            } catch (e2: Exception) {
-                Toast.makeText(context, "Cannot open WhatsApp", Toast.LENGTH_SHORT).show()
-            }
-        }
+        openUrl(context, url)
     }
 
-    /** Opens WhatsApp with a pre-filled [message] for [phone]. */
+    /** Opens WhatsApp with a pre-filled [message] for [phone]. Prefers Business, falls back to regular, then browser. */
     fun openChatWithMessage(context: Context, phone: String, message: String) {
         if (phone.isBlank()) return
         val number = normalizePhone(phone)
         val encodedMsg = java.net.URLEncoder.encode(message, "UTF-8")
         val url = "https://wa.me/$number?text=$encodedMsg"
+        openUrl(context, url)
+    }
+
+    private fun openUrl(context: Context, url: String) {
+        val uri = Uri.parse(url)
+        // 1. WhatsApp Business
         try {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { setPackage("com.whatsapp") }
-            )
-        } catch (e: Exception) {
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-            } catch (e2: Exception) {
-                Toast.makeText(context, "Cannot open WhatsApp", Toast.LENGTH_SHORT).show()
-            }
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri).apply { setPackage("com.whatsapp.w4b") })
+            return
+        } catch (_: Exception) {}
+        // 2. Regular WhatsApp
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri).apply { setPackage("com.whatsapp") })
+            return
+        } catch (_: Exception) {}
+        // 3. Browser
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (_: Exception) {
+            Toast.makeText(context, "Cannot open WhatsApp", Toast.LENGTH_SHORT).show()
         }
     }
 }

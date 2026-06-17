@@ -8,8 +8,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.telephony.TelephonyManager
+import com.calllog.CallLogApp
+import com.calllog.data.cache.CustomerPhoneIndex
+import com.calllog.data.db.AppDatabase
 import com.calllog.service.CallOverlayService
 import com.calllog.ui.main.MainActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class CallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -19,6 +24,18 @@ class CallReceiver : BroadcastReceiver() {
         when (state) {
             TelephonyManager.EXTRA_STATE_RINGING -> {
                 val number = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER) ?: ""
+                // Belt-and-suspenders: ensure the index is warm before the service starts.
+                // CallLogApp.onCreate() already fires this, but on a fresh process start the
+                // coroutine may not have finished yet — kick it again from the IO scope.
+                if (!CustomerPhoneIndex.loaded) {
+                    CallLogApp.appScope.launch(Dispatchers.IO) {
+                        if (!CustomerPhoneIndex.loaded) {
+                            CustomerPhoneIndex.loadAll(
+                                AppDatabase.getInstance(context).customerDao().getAllCustomersSync()
+                            )
+                        }
+                    }
+                }
                 showInstantNotification(context, number)
                 try {
                     context.startForegroundService(

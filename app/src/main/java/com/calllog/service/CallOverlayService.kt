@@ -65,8 +65,13 @@ class CallOverlayService : Service() {
             val customerId: Long?
 
             if (customer != null) {
-                if (!callLogged) { withContext(Dispatchers.IO) { repo.logCall(customer.id) }; callLogged = true }
-                val repairs = withContext(Dispatchers.IO) { repo.getRepairsForCustomerSync(customer.id) }
+                // Fire both in parallel — they're independent once we have the customer id
+                val repairsDeferred = async(Dispatchers.IO) { repo.getRepairsForCustomerSync(customer.id) }
+                if (!callLogged) {
+                    launch(Dispatchers.IO) { repo.logCall(customer.id) }
+                    callLogged = true
+                }
+                val repairs = repairsDeferred.await()
                 title = customer.name
                 customerId = customer.id
                 body = when {
@@ -80,13 +85,12 @@ class CallOverlayService : Service() {
                 body = "No previous repairs found"
             }
 
-            // Cache for the persistent notification
             lastCustomerName = if (customer != null) title else null
             lastHistoryBody = body
             lastCustomerId = customerId
 
-            val notifManager = getSystemService(NotificationManager::class.java)
-            notifManager.notify(NOTIFICATION_ID, buildCallerNotification(phoneNumber, title, body, customerId))
+            getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, buildCallerNotification(phoneNumber, title, body, customerId))
         }
     }
 
